@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   request:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, wrench-windows]
     timeout-minutes: 5
     # A draft is not ready to be read, and the reviewer cannot review its own
     # pull request -- GitHub blocks that, so asking would fail noisily for no
@@ -29,7 +29,18 @@ jobs:
     if: >-
       github.event.pull_request.draft == false &&
       github.event.pull_request.user.login != 'Wrench-Review-Bot'
+    defaults:
+      run:
+        # Git for Windows bash by path: a bare `bash` on Windows can resolve to the WSL launcher (Robo-CTO 1094).
+        shell: C:\PROGRA~1\Gitinash.exe --noprofile --norc -e -o pipefail {0}
     steps:
+      # The runner service keeps its boot-time PATH (Robo-CTO 1094): add the machine PATH so gh, jq and git resolve.
+      - name: Machine PATH
+        # Windows PowerShell 5.1: PowerShell 7 (pwsh) is not installed on danba-pc.
+        shell: powershell
+        run: |
+          [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';' | Where-Object { $_ } |
+            ForEach-Object { Add-Content -Path $env:GITHUB_PATH -Value $_ }
       - name: Request Wrench-Review-Bot
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
