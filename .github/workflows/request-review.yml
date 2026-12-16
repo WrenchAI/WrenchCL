@@ -32,7 +32,7 @@ jobs:
     defaults:
       run:
         # Git for Windows bash by path: a bare `bash` on Windows can resolve to the WSL launcher (Robo-CTO 1094).
-        shell: C:\PROGRA~1\Gitinash.exe --noprofile --norc -e -o pipefail {0}
+        shell: C:\PROGRA~1\Git\bin\bash.exe --noprofile --norc -e -o pipefail {0}
     steps:
       # The runner service keeps its boot-time PATH (Robo-CTO 1094): add the machine PATH so gh, jq and git resolve.
       - name: Machine PATH
